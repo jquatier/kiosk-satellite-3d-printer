@@ -6,14 +6,6 @@ A card for a 3D printer on [Kiosk Satellite](https://github.com/jxlarrea/kiosk-s
 
 Pick one entity of the printer and the card finds the rest on the same device. Whatever it does not find, or finds wrongly, you pick yourself.
 
-| Layout | Shows |
-| --- | --- |
-| **Tile** | A ring that fills with the print, the status and the time left |
-| **Compact** | One row: the model's picture, the job, progress, time left, layer and a pause button |
-| **Full** | The camera, progress, time left, layers, temperatures, your own readings and buttons, and pause, resume and stop |
-
-A tap on a Tile or a Compact card opens the Full layout as a popup, so the camera and the controls are one tap away.
-
 - Progress, status, job name, time left or finish time, current and total layer
 - The camera, refreshed every few seconds while a print runs, or the model's picture, which fills from the bottom as the print grows
 - Pause, resume and stop, which asks before it stops a print
@@ -22,11 +14,27 @@ A tap on a Tile or a Compact card opens the Full layout as a popup, so the camer
 - A light and a power button, for a printer on a smart plug
 - A read-only mode without any controls
 
-<p align="center">
-  <img src="docs/cards-thinksmart-view.jpg" alt="The three layouts on a dashboard while a print runs: the Full card with the camera, progress, layer, time left, nozzle and bed temperatures and Pause and Stop, the Compact card as one row, and the Tile with a progress ring" width="360">
-</p>
+## Layouts
 
-<p align="center"><em>Full, Compact and Tile on a Lenovo ThinkSmart View, with a Bambu Lab A1.</em></p>
+### Full
+
+The camera, progress, time left, layers, temperatures, your own readings and buttons, and pause, resume and stop.
+
+<p align="center"><img src="docs/card-full.jpg" alt="The Full card while a print runs: the job and printer names, the status, a light button, the camera, progress, layer and time left, a progress bar, nozzle and bed temperatures with their targets, and Pause and Stop" width="392"></p>
+
+### Compact
+
+One row: the model's picture, the job, progress, time left, layer and a pause button.
+
+<p align="center"><img src="docs/card-compact.jpg" alt="The Compact card: the model's picture, the job name and status, progress, time left and layer on one line, a progress bar and a pause button" width="519"></p>
+
+### Tile
+
+A ring that fills with the print, the status and the time left.
+
+<p align="center"><img src="docs/card-tile.jpg" alt="The Tile: a ring around the progress in percent, the status and the time left" width="200"></p>
+
+A tap on a Tile or a Compact card opens the Full layout as a popup, so the camera and the controls are one tap away.
 
 <p align="center">
   <img src="docs/popup-thinksmart-view.jpg" alt="The popup a Tile or a Compact card opens: the Full layout as a sheet, with a larger camera picture" width="480">
