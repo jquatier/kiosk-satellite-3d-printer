@@ -7,7 +7,7 @@ A card for a 3D printer on [Kiosk Satellite](https://github.com/jxlarrea/kiosk-s
 Pick one entity of the printer and the card finds the rest on the same device. Whatever it does not find, or finds wrongly, you pick yourself.
 
 - Progress, status, job name, time left or finish time, current and total layer
-- The camera, refreshed every few seconds while a print runs, or the model's picture, which fills from the bottom as the print grows
+- The camera, refreshed every few seconds while a print runs, or the model's picture
 - Pause, resume and stop, which asks before it stops a print
 - Temperatures with their targets, and any other reading you add
 - Your own buttons for a script, a switch, a scene or a button entity

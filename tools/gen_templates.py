@@ -183,16 +183,14 @@ def wide_button(icon, label, tap, visible, color='skin.text'):
             ]}}
 
 
-def picture(src, height, tap=None, dim=False, radius=RADIUS, width=None, visible=None, refresh=False):
-    """The camera or the model's picture. A cover is dimmed from the top down by what is left to print."""
+def picture(src, height, tap=None, backed=False, radius=RADIUS, width=None, visible=None, refresh=False):
+    """The camera or the model's picture. A cover sits on a light backing."""
     # A child of a stack is as large as what it draws unless it is pinned to the stack's edges.
     image = {'type': 'image', 'src': src, 'fit': 'cover', 'height': height, 'radius': radius, 'position': FILL}
     children = [image]
-    if dim:
+    if backed:
         # A model's picture is often dark on nothing. A light backing keeps it readable on a dark card.
         children.insert(0, {'type': 'box', 'position': FILL, 'radius': radius, 'fill': '=alpha(skin.text, 0.14)'})
-        children.append({'type': 'box', 'position': {'left': 0, 'top': 0, 'right': 0}, 'height': f'=({height[1:] if str(height).startswith("=") else height}) * (1 - pf)',
-                         'radius': radius, 'fill': '=alpha(skin.card, 0.45)', 'animate': True, 'visible': '=busy && pv != null'})
     block = {'type': 'stack', 'height': height, 'children': children}
     if width:
         block['width'] = width
@@ -292,7 +290,7 @@ def compact():
     thumb = 64
     small = lambda icon, color='skin.text': lambda tap, visible: icon_button(icon, tap, visible, color)
     return {'type': 'row', 'gap': 12, 'align': 'center', 'visible': "=lay == 'compact'", 'children': [
-        picture('=cov_src', thumb, dim=True, width=thumb, visible="=pic != 'none' && pic != 'camera' && cov_src != null"),
+        picture('=cov_src', thumb, backed=True, width=thumb, visible="=pic != 'none' && pic != 'camera' && cov_src != null"),
         picture('=cam_src', thumb, width=thumb, visible="=pic != 'none' && cam_src != null && (pic == 'camera' || cov_src == null)"),
         {'type': 'box', 'width': thumb, 'height': thumb, 'radius': RADIUS, 'fill': 'skin.box', 'align': 'center',
          'visible': "=pic == 'none' || (cam_src == null && cov_src == null) || (pic == 'cover' && cov_src == null) || (pic == 'camera' && cam_src == null)",
@@ -332,7 +330,7 @@ def full():
         ]},
         picture('=live_src', '=ph', tap=more_info, refresh=True,
                 visible="=pic != 'none' && cam_src != null && (pic != 'cover' || cov_src == null)"),
-        picture('=cov_src', '=ph', dim=True,
+        picture('=cov_src', '=ph', backed=True,
                 visible="=pic != 'none' && cov_src != null && (pic == 'cover' || cam_src == null)"),
         {'type': 'row', 'gap': 8, 'align': 'center', 'visible': '=busy', 'children': [
             {'type': 'text', 'flex': 1, 'size': '=size.state', 'color': 'skin.text', 'max_lines': 1, 'separator': ' · ',

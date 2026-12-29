@@ -154,19 +154,6 @@
          "right": 0,
          "bottom": 0
         }
-       },
-       {
-        "type": "box",
-        "position": {
-         "left": 0,
-         "top": 0,
-         "right": 0
-        },
-        "height": "=(64) * (1 - pf)",
-        "radius": 12,
-        "fill": "=alpha(skin.card, 0.45)",
-        "animate": true,
-        "visible": "=busy && pv != null"
        }
       ],
       "width": 64,
@@ -553,19 +540,6 @@
          "right": 0,
          "bottom": 0
         }
-       },
-       {
-        "type": "box",
-        "position": {
-         "left": 0,
-         "top": 0,
-         "right": 0
-        },
-        "height": "=(ph) * (1 - pf)",
-        "radius": 12,
-        "fill": "=alpha(skin.card, 0.45)",
-        "animate": true,
-        "visible": "=busy && pv != null"
        }
       ],
       "visible": "=pic != 'none' && cov_src != null && (pic == 'cover' || cam_src == null)"
