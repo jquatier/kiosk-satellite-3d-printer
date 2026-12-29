@@ -20,19 +20,19 @@ Pick one entity of the printer and the card finds the rest on the same device. W
 
 The camera, progress, time left, layers, temperatures, your own readings and buttons, and pause, resume and stop.
 
-<p align="center"><img src="docs/card-full.jpg" alt="The Full card while a print runs: the job and printer names, the status, a light button, the camera, progress, layer and time left, a progress bar, nozzle and bed temperatures with their targets, and Pause and Stop" width="392"></p>
+<p align="center"><img src="docs/card-full.png" alt="The Full card while a print runs: the job and printer names, the status, a light button, the camera, progress, layer and time left, a progress bar, nozzle and bed temperatures with their targets, and Pause and Stop" width="400"></p>
 
 ### Compact
 
 One row: the model's picture, the job, progress, time left, layer and a pause button.
 
-<p align="center"><img src="docs/card-compact.jpg" alt="The Compact card: the model's picture, the job name and status, progress, time left and layer on one line, a progress bar and a pause button" width="519"></p>
+<p align="center"><img src="docs/card-compact.png" alt="The Compact card: the model's picture, the job name and status, progress, time left and layer on one line, a progress bar and a pause button" width="527"></p>
 
 ### Tile
 
 A ring that fills with the print, the status and the time left.
 
-<p align="center"><img src="docs/card-tile.jpg" alt="The Tile: a ring around the progress in percent, the status and the time left" width="200"></p>
+<p align="center"><img src="docs/card-tile.png" alt="The Tile: a ring around the progress in percent, the status and the time left" width="208"></p>
 
 A tap on a Tile or a Compact card opens the Full layout as a popup, so the camera and the controls are one tap away.
 
