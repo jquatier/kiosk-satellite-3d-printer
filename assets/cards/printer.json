@@ -1,0 +1,1408 @@
+{
+ "type": "box",
+ "padding": "=size.inset",
+ "let": {
+  "p": "=config.printer ?? ''",
+  "auto": "=data.printer.printers[p]",
+  "lay": "=config.layout ?? 'full'",
+  "acc": "=config.accent == null || config.accent == '' || config.accent == 'default' ? color('blue') : config.accent",
+  "e_progress": "=len(config.progress ?? '') > 0 ? config.progress : (auto.progress ?? '')",
+  "e_status": "=len(config.status ?? '') > 0 ? config.status : (auto.status ?? '')",
+  "e_job": "=len(config.job ?? '') > 0 ? config.job : (auto.job ?? '')",
+  "e_layer": "=len(config.layer ?? '') > 0 ? config.layer : (auto.layer ?? '')",
+  "e_layers": "=len(config.layers ?? '') > 0 ? config.layers : (auto.layers ?? '')",
+  "e_camera": "=len(config.camera ?? '') > 0 ? config.camera : (auto.camera ?? '')",
+  "e_cover": "=len(config.cover ?? '') > 0 ? config.cover : (auto.cover ?? '')",
+  "e_pause": "=len(config.pause ?? '') > 0 ? config.pause : (auto.pause ?? '')",
+  "e_resume": "=len(config.resume ?? '') > 0 ? config.resume : (auto.resume ?? '')",
+  "e_stop": "=len(config.stop ?? '') > 0 ? config.stop : (auto.stop ?? '')",
+  "e_light": "=len(config.light ?? '') > 0 ? config.light : (auto.light ?? '')",
+  "e_power": "=config.power ?? ''",
+  "t_cfg": "=config.time ?? ''",
+  "t_end": "=len(t_cfg) > 0 && attr(t_cfg, 'device_class') == 'timestamp'",
+  "e_rem": "=len(t_cfg) > 0 ? (t_end ? '' : t_cfg) : (auto.remaining ?? '')",
+  "e_fin": "=len(t_cfg) > 0 ? (t_end ? t_cfg : '') : (auto.finish ?? '')",
+  "w_printing": "=data.printer.words.printing ?? ['printing', 'running', 'prepare', 'preparing', 'slicing', 'init', 'busy', 'heating', 'resuming', 'pausing', 'cancelling', 'on']",
+  "w_paused": "=data.printer.words.paused ?? ['pause', 'paused']",
+  "w_finished": "=data.printer.words.finished ?? ['finish', 'finished', 'complete', 'completed', 'done']",
+  "w_failed": "=data.printer.words.failed ?? ['failed', 'error', 'cancelled', 'canceled', 'stopped']",
+  "raw": "=len(e_status) > 0 ? lower(str(state(e_status) ?? '')) : ''",
+  "pv": "=(len(e_progress) > 0 && state(e_progress) != null && state(e_progress) != 'unknown' && state(e_progress) != 'unavailable' && state(e_progress) != '') ? clamp(num(state(e_progress)), 0, 100) : null",
+  "pf": "=(pv ?? 0) / 100",
+  "kind": "=len(e_status) == 0 ? (pv != null && pv > 0 && pv < 100 ? 'printing' : 'idle') : raw == '' || raw == 'unavailable' || raw == 'unknown' || raw == 'offline' ? 'offline' : contains(w_paused, raw) ? 'paused' : contains(w_printing, raw) ? 'printing' : contains(w_finished, raw) ? 'finished' : contains(w_failed, raw) ? 'failed' : 'idle'",
+  "busy": "=kind == 'printing' || kind == 'paused'",
+  "tone": "=kind == 'printing' ? acc : kind == 'paused' ? color('amber') : kind == 'finished' ? color('green') : kind == 'failed' ? color('red') : skin.muted",
+  "status_text": "=kind == 'offline' ? 'Offline' : kind == 'paused' ? 'Paused' : kind == 'finished' ? 'Finished' : kind == 'failed' ? 'Failed' : raw == 'running' || raw == 'printing' ? 'Printing' : raw == 'idle' ? 'Idle' : len(e_status) > 0 ? (text(e_status) ?? state(e_status)) : kind == 'printing' ? 'Printing' : 'Idle'",
+  "title": "=len(config.name ?? '') > 0 ? config.name : len(auto.name ?? '') > 0 ? auto.name : '3D Printer'",
+  "job": "=(len(e_job) > 0 && state(e_job) != null && state(e_job) != 'unknown' && state(e_job) != 'unavailable' && state(e_job) != '') ? state(e_job) : ''",
+  "headline": "=len(job) > 0 && kind != 'idle' && kind != 'offline' ? job : title",
+  "ru": "=attr(e_rem, 'unit_of_measurement') ?? 'min'",
+  "rem_min": "=!busy ? null : (len(e_rem) > 0 && state(e_rem) != null && state(e_rem) != 'unknown' && state(e_rem) != 'unavailable' && state(e_rem) != '') ? num(state(e_rem)) * (ru == 'h' ? 60 : ru == 'd' ? 1440 : 1) / (ru == 's' ? 60 : 1) : ((len(e_fin) > 0 && state(e_fin) != null && state(e_fin) != 'unknown' && state(e_fin) != 'unavailable' && state(e_fin) != '') ? max(0, minutes_until(state(e_fin))) : null)",
+  "left_text": "=rem_min == null ? '' : rem_min >= 60 ? floor(rem_min / 60) + 'h ' + floor(rem_min % 60) + 'm' : round(rem_min) + 'm'",
+  "fin_text": "=rem_min == null ? '' : ((len(e_fin) > 0 && state(e_fin) != null && state(e_fin) != 'unknown' && state(e_fin) != 'unavailable' && state(e_fin) != '') ? time(state(e_fin)) : time(now.ms + rem_min * 60000))",
+  "td": "=config.time_display ?? 'left'",
+  "time_text": "=rem_min == null ? '' : td == 'finish' ? 'Done ' + fin_text : td == 'both' ? left_text + ' left, done ' + fin_text : left_text + ' left'",
+  "layer_text": "=(len(e_layer) > 0 && state(e_layer) != null && state(e_layer) != 'unknown' && state(e_layer) != 'unavailable' && state(e_layer) != '') ? 'Layer ' + state(e_layer) + ((len(e_layers) > 0 && state(e_layers) != null && state(e_layers) != 'unknown' && state(e_layers) != 'unavailable' && state(e_layers) != '') ? ' of ' + state(e_layers) : '') : ''",
+  "pct_text": "=pv == null ? '' : round(pv) + '%'",
+  "ctl": "=config.controls ?? 'stop'",
+  "can_pause": "=ctl != 'hidden' && kind == 'printing' && len(e_pause) > 0",
+  "can_resume": "=ctl != 'hidden' && kind == 'paused' && len(e_resume) > 0",
+  "can_stop": "=ctl != 'hidden' && busy && len(e_stop) > 0",
+  "pic": "=config.picture ?? 'auto'",
+  "cam_src": "=len(e_camera) > 0 ? attr(e_camera, 'entity_picture') : null",
+  "cov_src": "=len(e_cover) > 0 ? attr(e_cover, 'entity_picture') : null",
+  "rows": "=len(config.readings ?? []) > 0 ? config.readings : (auto.readings ?? [])",
+  "user_buttons": "=config.buttons ?? []",
+  "ph": "=config.picture_height ?? 180"
+ },
+ "child": {
+  "type": "column",
+  "align": "stretch",
+  "children": [
+   {
+    "type": "column",
+    "gap": 6,
+    "align": "center",
+    "visible": "=lay == 'tile'",
+    "children": [
+     {
+      "type": "stack",
+      "width": "=size.disc * 2.2",
+      "height": "=size.disc * 2.2",
+      "children": [
+       {
+        "type": "arc",
+        "align": "center",
+        "value": "=kind == 'offline' ? 0 : pf",
+        "size": "=size.disc * 2.2",
+        "width": 6,
+        "start": 270,
+        "sweep": 360,
+        "color": "=tone",
+        "track": "=alpha(skin.text, 0.12)",
+        "animate": true
+       },
+       {
+        "type": "text",
+        "text": "=pct_text",
+        "size": "=size.title",
+        "color": "skin.text",
+        "max_lines": 1,
+        "weight": "semibold",
+        "align": "center",
+        "visible": "=busy && pv != null"
+       },
+       {
+        "type": "icon",
+        "align": "center",
+        "icon": "=kind == 'finished' ? 'mdi:check' : kind == 'failed' ? 'mdi:alert-outline' : 'mdi:printer-3d'",
+        "size": "=size.disc",
+        "color": "=tone",
+        "visible": "=!(busy && pv != null)"
+       }
+      ]
+     },
+     {
+      "type": "text",
+      "text": "=status_text",
+      "size": "=size.name",
+      "color": "=tone",
+      "max_lines": 1,
+      "weight": "medium",
+      "align": "center"
+     },
+     {
+      "type": "text",
+      "text": "=len(time_text) > 0 ? time_text : headline",
+      "size": "=size.state",
+      "color": "skin.muted",
+      "max_lines": 1,
+      "align": "center"
+     }
+    ]
+   },
+   {
+    "type": "row",
+    "gap": 12,
+    "align": "center",
+    "visible": "=lay == 'compact'",
+    "children": [
+     {
+      "type": "stack",
+      "height": 64,
+      "children": [
+       {
+        "type": "box",
+        "position": {
+         "left": 0,
+         "top": 0,
+         "right": 0,
+         "bottom": 0
+        },
+        "radius": 12,
+        "fill": "=alpha(skin.text, 0.14)"
+       },
+       {
+        "type": "image",
+        "src": "=cov_src",
+        "fit": "cover",
+        "height": 64,
+        "radius": 12,
+        "position": {
+         "left": 0,
+         "top": 0,
+         "right": 0,
+         "bottom": 0
+        }
+       },
+       {
+        "type": "box",
+        "position": {
+         "left": 0,
+         "top": 0,
+         "right": 0
+        },
+        "height": "=(64) * (1 - pf)",
+        "radius": 12,
+        "fill": "=alpha(skin.card, 0.45)",
+        "animate": true,
+        "visible": "=busy && pv != null"
+       }
+      ],
+      "width": 64,
+      "visible": "=pic != 'none' && pic != 'camera' && cov_src != null"
+     },
+     {
+      "type": "stack",
+      "height": 64,
+      "children": [
+       {
+        "type": "image",
+        "src": "=cam_src",
+        "fit": "cover",
+        "height": 64,
+        "radius": 12,
+        "position": {
+         "left": 0,
+         "top": 0,
+         "right": 0,
+         "bottom": 0
+        }
+       }
+      ],
+      "width": 64,
+      "visible": "=pic != 'none' && cam_src != null && (pic == 'camera' || cov_src == null)"
+     },
+     {
+      "type": "box",
+      "width": 64,
+      "height": 64,
+      "radius": 12,
+      "fill": "skin.box",
+      "align": "center",
+      "visible": "=pic == 'none' || (cam_src == null && cov_src == null) || (pic == 'cover' && cov_src == null) || (pic == 'camera' && cam_src == null)",
+      "child": {
+       "type": "icon",
+       "icon": "mdi:printer-3d",
+       "size": 32.0,
+       "color": "=tone"
+      }
+     },
+     {
+      "type": "column",
+      "flex": 1,
+      "gap": 4,
+      "align": "stretch",
+      "children": [
+       {
+        "type": "row",
+        "gap": 8,
+        "align": "center",
+        "children": [
+         {
+          "type": "text",
+          "text": "=headline",
+          "size": "=size.name",
+          "color": "skin.text",
+          "max_lines": 1,
+          "weight": "medium",
+          "flex": 1
+         },
+         {
+          "type": "row",
+          "gap": 6,
+          "align": "center",
+          "children": [
+           {
+            "type": "box",
+            "width": 8,
+            "height": 8,
+            "radius": 4,
+            "fill": "=tone"
+           },
+           {
+            "type": "text",
+            "text": "=status_text",
+            "size": "=size.state",
+            "color": "=tone",
+            "max_lines": 1,
+            "weight": "medium"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "text",
+        "size": "=size.state",
+        "color": "skin.muted",
+        "max_lines": 1,
+        "separator": " · ",
+        "items": "=busy ? [pct_text, time_text, layer_text] : [len(job) > 0 && headline != job ? job : '']",
+        "text": "=busy ? join(filter([pct_text, time_text, layer_text], x => len(x) > 0), ' · ') : (len(job) > 0 && headline != job ? job : '')",
+        "visible": "=busy || (len(job) > 0 && headline != job)"
+       },
+       {
+        "type": "progress",
+        "value": "=pf",
+        "height": 6,
+        "radius": 3.0,
+        "color": "=tone",
+        "track": "=alpha(skin.text, 0.12)",
+        "animate": true,
+        "visible": "=busy && pv != null"
+       }
+      ]
+     },
+     {
+      "type": "box",
+      "width": 40,
+      "height": 40,
+      "radius": 12,
+      "fill": "skin.box",
+      "align": "center",
+      "visible": "=can_pause && (ctl == 'all')",
+      "tap": {
+       "action": "perform-action",
+       "perform_action": "=entity(e_pause).domain == 'button' || entity(e_pause).domain == 'input_button' ? entity(e_pause).domain + '.press' : entity(e_pause).domain == 'script' || entity(e_pause).domain == 'scene' ? 'homeassistant.turn_on' : 'homeassistant.turn_on'",
+       "target": {
+        "entity_id": "=e_pause"
+       },
+       "confirmation": {
+        "text": "Pause the print?"
+       }
+      },
+      "child": {
+       "type": "icon",
+       "icon": "mdi:pause",
+       "size": 20.0,
+       "color": "skin.text"
+      }
+     },
+     {
+      "type": "box",
+      "width": 40,
+      "height": 40,
+      "radius": 12,
+      "fill": "skin.box",
+      "align": "center",
+      "visible": "=can_pause && !(ctl == 'all')",
+      "tap": {
+       "action": "perform-action",
+       "perform_action": "=entity(e_pause).domain == 'button' || entity(e_pause).domain == 'input_button' ? entity(e_pause).domain + '.press' : entity(e_pause).domain == 'script' || entity(e_pause).domain == 'scene' ? 'homeassistant.turn_on' : 'homeassistant.turn_on'",
+       "target": {
+        "entity_id": "=e_pause"
+       }
+      },
+      "child": {
+       "type": "icon",
+       "icon": "mdi:pause",
+       "size": 20.0,
+       "color": "skin.text"
+      }
+     },
+     {
+      "type": "box",
+      "width": 40,
+      "height": 40,
+      "radius": 12,
+      "fill": "skin.box",
+      "align": "center",
+      "visible": "=can_resume && (ctl == 'all')",
+      "tap": {
+       "action": "perform-action",
+       "perform_action": "=entity(e_resume).domain == 'button' || entity(e_resume).domain == 'input_button' ? entity(e_resume).domain + '.press' : entity(e_resume).domain == 'script' || entity(e_resume).domain == 'scene' ? 'homeassistant.turn_on' : 'homeassistant.turn_on'",
+       "target": {
+        "entity_id": "=e_resume"
+       },
+       "confirmation": {
+        "text": "Resume the print?"
+       }
+      },
+      "child": {
+       "type": "icon",
+       "icon": "mdi:play",
+       "size": 20.0,
+       "color": "=acc"
+      }
+     },
+     {
+      "type": "box",
+      "width": 40,
+      "height": 40,
+      "radius": 12,
+      "fill": "skin.box",
+      "align": "center",
+      "visible": "=can_resume && !(ctl == 'all')",
+      "tap": {
+       "action": "perform-action",
+       "perform_action": "=entity(e_resume).domain == 'button' || entity(e_resume).domain == 'input_button' ? entity(e_resume).domain + '.press' : entity(e_resume).domain == 'script' || entity(e_resume).domain == 'scene' ? 'homeassistant.turn_on' : 'homeassistant.turn_on'",
+       "target": {
+        "entity_id": "=e_resume"
+       }
+      },
+      "child": {
+       "type": "icon",
+       "icon": "mdi:play",
+       "size": 20.0,
+       "color": "=acc"
+      }
+     }
+    ]
+   },
+   {
+    "type": "column",
+    "gap": 10,
+    "align": "stretch",
+    "visible": "=lay == 'full'",
+    "children": [
+     {
+      "type": "row",
+      "gap": 8,
+      "align": "center",
+      "children": [
+       {
+        "type": "column",
+        "flex": 1,
+        "gap": 2,
+        "align": "start",
+        "children": [
+         {
+          "type": "text",
+          "text": "=headline",
+          "size": "=size.name",
+          "color": "skin.text",
+          "max_lines": 1,
+          "weight": "medium"
+         },
+         {
+          "type": "text",
+          "text": "=title",
+          "size": "=size.state",
+          "color": "skin.muted",
+          "max_lines": 1,
+          "visible": "=headline != title"
+         }
+        ]
+       },
+       {
+        "type": "row",
+        "gap": 6,
+        "align": "center",
+        "children": [
+         {
+          "type": "box",
+          "width": 8,
+          "height": 8,
+          "radius": 4,
+          "fill": "=tone"
+         },
+         {
+          "type": "text",
+          "text": "=status_text",
+          "size": "=size.state",
+          "color": "=tone",
+          "max_lines": 1,
+          "weight": "medium"
+         }
+        ]
+       },
+       {
+        "type": "box",
+        "width": 36,
+        "height": 36,
+        "radius": 12,
+        "fill": "skin.box",
+        "align": "center",
+        "visible": "=ctl != 'hidden' && len(e_light) > 0",
+        "tap": {
+         "action": "perform-action",
+         "perform_action": "homeassistant.toggle",
+         "target": {
+          "entity_id": "=e_light"
+         }
+        },
+        "child": {
+         "type": "icon",
+         "icon": "=active(e_light) ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline'",
+         "size": 18.0,
+         "color": "skin.text"
+        }
+       },
+       {
+        "type": "box",
+        "width": 36,
+        "height": 36,
+        "radius": 12,
+        "fill": "skin.box",
+        "align": "center",
+        "visible": "=ctl != 'hidden' && len(e_power) > 0 && busy && active(e_power)",
+        "tap": {
+         "action": "perform-action",
+         "perform_action": "homeassistant.toggle",
+         "target": {
+          "entity_id": "=e_power"
+         },
+         "confirmation": {
+          "text": "Turn the printer off? A print is running."
+         }
+        },
+        "child": {
+         "type": "icon",
+         "icon": "mdi:power",
+         "size": 18.0,
+         "color": "=active(e_power) ? acc : skin.text"
+        }
+       },
+       {
+        "type": "box",
+        "width": 36,
+        "height": 36,
+        "radius": 12,
+        "fill": "skin.box",
+        "align": "center",
+        "visible": "=ctl != 'hidden' && len(e_power) > 0 && !(busy && active(e_power))",
+        "tap": {
+         "action": "perform-action",
+         "perform_action": "homeassistant.toggle",
+         "target": {
+          "entity_id": "=e_power"
+         }
+        },
+        "child": {
+         "type": "icon",
+         "icon": "mdi:power",
+         "size": 18.0,
+         "color": "=active(e_power) ? acc : skin.text"
+        }
+       }
+      ]
+     },
+     {
+      "type": "stack",
+      "height": "=ph",
+      "children": [
+       {
+        "type": "image",
+        "src": "=live_src",
+        "fit": "cover",
+        "height": "=ph",
+        "radius": 12,
+        "position": {
+         "left": 0,
+         "top": 0,
+         "right": 0,
+         "bottom": 0
+        }
+       }
+      ],
+      "tap": {
+       "action": "more-info",
+       "entity": "=e_camera"
+      },
+      "visible": "=pic != 'none' && cam_src != null && (pic != 'cover' || cov_src == null)",
+      "let": {
+       "every": "=config.camera_refresh ?? 5",
+       "live_src": "=every > 0 && busy ? cam_src + (contains(cam_src, '?') ? '&' : '?') + 'ks=' + floor((now.hour * 3600 + now.minute * 60 + now.second) / every) : cam_src"
+      }
+     },
+     {
+      "type": "stack",
+      "height": "=ph",
+      "children": [
+       {
+        "type": "box",
+        "position": {
+         "left": 0,
+         "top": 0,
+         "right": 0,
+         "bottom": 0
+        },
+        "radius": 12,
+        "fill": "=alpha(skin.text, 0.14)"
+       },
+       {
+        "type": "image",
+        "src": "=cov_src",
+        "fit": "cover",
+        "height": "=ph",
+        "radius": 12,
+        "position": {
+         "left": 0,
+         "top": 0,
+         "right": 0,
+         "bottom": 0
+        }
+       },
+       {
+        "type": "box",
+        "position": {
+         "left": 0,
+         "top": 0,
+         "right": 0
+        },
+        "height": "=(ph) * (1 - pf)",
+        "radius": 12,
+        "fill": "=alpha(skin.card, 0.45)",
+        "animate": true,
+        "visible": "=busy && pv != null"
+       }
+      ],
+      "visible": "=pic != 'none' && cov_src != null && (pic == 'cover' || cam_src == null)"
+     },
+     {
+      "type": "row",
+      "gap": 8,
+      "align": "center",
+      "visible": "=busy",
+      "children": [
+       {
+        "type": "text",
+        "flex": 1,
+        "size": "=size.state",
+        "color": "skin.text",
+        "max_lines": 1,
+        "separator": " · ",
+        "items": "=[pct_text, layer_text]",
+        "text": "=join(filter([pct_text, layer_text], x => len(x) > 0), ' · ')"
+       },
+       {
+        "type": "text",
+        "text": "=time_text",
+        "size": "=size.state",
+        "color": "skin.muted",
+        "max_lines": 1
+       }
+      ]
+     },
+     {
+      "type": "progress",
+      "value": "=pf",
+      "height": 8,
+      "radius": 4.0,
+      "color": "=tone",
+      "track": "=alpha(skin.text, 0.12)",
+      "animate": true,
+      "visible": "=busy && pv != null"
+     },
+     {
+      "type": "repeat",
+      "direction": "row",
+      "fill": true,
+      "gap": 8,
+      "items": "=slice(rows, 0, 3)",
+      "visible": "=kind != 'offline' && len(rows) > 0",
+      "template": {
+       "type": "box",
+       "flex": 1,
+       "radius": 12,
+       "fill": "skin.box",
+       "padding": [
+        8,
+        10
+       ],
+       "tap": {
+        "action": "more-info",
+        "entity": "=item.entity"
+       },
+       "let": {
+        "s": "=state(item.entity) ?? ''",
+        "u": "=attr(item.entity, 'unit_of_measurement') ?? ''",
+        "known": "=s != '' && s != 'unknown' && s != 'unavailable'",
+        "shown": "=!known ? '–' : contains(u, '°') ? round(num(s)) + '°' : len(u) > 0 ? round(num(s), 1) + (u == '%' ? '' : ' ') + u : (text(item.entity) ?? s)",
+        "tu": "=attr(item.target ?? '', 'unit_of_measurement') ?? ''",
+        "ts": "=len(item.target ?? '') > 0 ? num(state(item.target)) : null",
+        "heading": "=ts != null && ts > (contains(tu, 'F') ? 33 : 1)"
+       },
+       "child": {
+        "type": "column",
+        "gap": 2,
+        "align": "start",
+        "children": [
+         {
+          "type": "row",
+          "gap": 4,
+          "align": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "=len(item.icon ?? '') > 0 ? item.icon : (icon(item.entity) ?? 'mdi:gauge')",
+            "size": 14,
+            "color": "skin.muted"
+           },
+           {
+            "type": "text",
+            "text": "=len(item.label ?? '') > 0 ? item.label : (name(item.entity) ?? '')",
+            "size": "=max(11, size.state * 0.85)",
+            "color": "skin.muted",
+            "max_lines": 1,
+            "flex": 1
+           }
+          ]
+         },
+         {
+          "type": "row",
+          "gap": 4,
+          "align": "end",
+          "children": [
+           {
+            "type": "text",
+            "text": "=shown",
+            "size": "=size.name",
+            "color": "skin.text",
+            "max_lines": 1,
+            "weight": "medium"
+           },
+           {
+            "type": "text",
+            "text": "='/ ' + round(ts) + '°'",
+            "size": "=max(11, size.state * 0.85)",
+            "color": "skin.muted",
+            "max_lines": 1,
+            "visible": "=heading"
+           }
+          ]
+         }
+        ]
+       }
+      }
+     },
+     {
+      "type": "repeat",
+      "direction": "row",
+      "fill": true,
+      "gap": 8,
+      "items": "=slice(rows, 3, 6)",
+      "visible": "=kind != 'offline' && len(rows) > 3",
+      "template": {
+       "type": "box",
+       "flex": 1,
+       "radius": 12,
+       "fill": "skin.box",
+       "padding": [
+        8,
+        10
+       ],
+       "tap": {
+        "action": "more-info",
+        "entity": "=item.entity"
+       },
+       "let": {
+        "s": "=state(item.entity) ?? ''",
+        "u": "=attr(item.entity, 'unit_of_measurement') ?? ''",
+        "known": "=s != '' && s != 'unknown' && s != 'unavailable'",
+        "shown": "=!known ? '–' : contains(u, '°') ? round(num(s)) + '°' : len(u) > 0 ? round(num(s), 1) + (u == '%' ? '' : ' ') + u : (text(item.entity) ?? s)",
+        "tu": "=attr(item.target ?? '', 'unit_of_measurement') ?? ''",
+        "ts": "=len(item.target ?? '') > 0 ? num(state(item.target)) : null",
+        "heading": "=ts != null && ts > (contains(tu, 'F') ? 33 : 1)"
+       },
+       "child": {
+        "type": "column",
+        "gap": 2,
+        "align": "start",
+        "children": [
+         {
+          "type": "row",
+          "gap": 4,
+          "align": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "=len(item.icon ?? '') > 0 ? item.icon : (icon(item.entity) ?? 'mdi:gauge')",
+            "size": 14,
+            "color": "skin.muted"
+           },
+           {
+            "type": "text",
+            "text": "=len(item.label ?? '') > 0 ? item.label : (name(item.entity) ?? '')",
+            "size": "=max(11, size.state * 0.85)",
+            "color": "skin.muted",
+            "max_lines": 1,
+            "flex": 1
+           }
+          ]
+         },
+         {
+          "type": "row",
+          "gap": 4,
+          "align": "end",
+          "children": [
+           {
+            "type": "text",
+            "text": "=shown",
+            "size": "=size.name",
+            "color": "skin.text",
+            "max_lines": 1,
+            "weight": "medium"
+           },
+           {
+            "type": "text",
+            "text": "='/ ' + round(ts) + '°'",
+            "size": "=max(11, size.state * 0.85)",
+            "color": "skin.muted",
+            "max_lines": 1,
+            "visible": "=heading"
+           }
+          ]
+         }
+        ]
+       }
+      }
+     },
+     {
+      "type": "repeat",
+      "direction": "row",
+      "fill": true,
+      "gap": 8,
+      "items": "=slice(rows, 6, 9)",
+      "visible": "=kind != 'offline' && len(rows) > 6",
+      "template": {
+       "type": "box",
+       "flex": 1,
+       "radius": 12,
+       "fill": "skin.box",
+       "padding": [
+        8,
+        10
+       ],
+       "tap": {
+        "action": "more-info",
+        "entity": "=item.entity"
+       },
+       "let": {
+        "s": "=state(item.entity) ?? ''",
+        "u": "=attr(item.entity, 'unit_of_measurement') ?? ''",
+        "known": "=s != '' && s != 'unknown' && s != 'unavailable'",
+        "shown": "=!known ? '–' : contains(u, '°') ? round(num(s)) + '°' : len(u) > 0 ? round(num(s), 1) + (u == '%' ? '' : ' ') + u : (text(item.entity) ?? s)",
+        "tu": "=attr(item.target ?? '', 'unit_of_measurement') ?? ''",
+        "ts": "=len(item.target ?? '') > 0 ? num(state(item.target)) : null",
+        "heading": "=ts != null && ts > (contains(tu, 'F') ? 33 : 1)"
+       },
+       "child": {
+        "type": "column",
+        "gap": 2,
+        "align": "start",
+        "children": [
+         {
+          "type": "row",
+          "gap": 4,
+          "align": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "=len(item.icon ?? '') > 0 ? item.icon : (icon(item.entity) ?? 'mdi:gauge')",
+            "size": 14,
+            "color": "skin.muted"
+           },
+           {
+            "type": "text",
+            "text": "=len(item.label ?? '') > 0 ? item.label : (name(item.entity) ?? '')",
+            "size": "=max(11, size.state * 0.85)",
+            "color": "skin.muted",
+            "max_lines": 1,
+            "flex": 1
+           }
+          ]
+         },
+         {
+          "type": "row",
+          "gap": 4,
+          "align": "end",
+          "children": [
+           {
+            "type": "text",
+            "text": "=shown",
+            "size": "=size.name",
+            "color": "skin.text",
+            "max_lines": 1,
+            "weight": "medium"
+           },
+           {
+            "type": "text",
+            "text": "='/ ' + round(ts) + '°'",
+            "size": "=max(11, size.state * 0.85)",
+            "color": "skin.muted",
+            "max_lines": 1,
+            "visible": "=heading"
+           }
+          ]
+         }
+        ]
+       }
+      }
+     },
+     {
+      "type": "repeat",
+      "direction": "row",
+      "fill": true,
+      "gap": 8,
+      "items": "=slice(user_buttons, 0, 3)",
+      "visible": "=ctl != 'hidden' && len(user_buttons) > 0",
+      "template": {
+       "type": "stack",
+       "flex": 1,
+       "height": 44,
+       "children": [
+        {
+         "type": "box",
+         "position": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+         },
+         "radius": 12,
+         "fill": "skin.box",
+         "align": "center",
+         "visible": "=item.ask == true",
+         "tap": {
+          "action": "perform-action",
+          "perform_action": "=entity(item.entity).domain == 'button' || entity(item.entity).domain == 'input_button' ? entity(item.entity).domain + '.press' : entity(item.entity).domain == 'script' || entity(item.entity).domain == 'scene' ? 'homeassistant.turn_on' : 'homeassistant.toggle'",
+          "target": {
+           "entity_id": "=item.entity"
+          },
+          "confirmation": {
+           "text": "='Run ' + (len(item.label ?? '') > 0 ? item.label : (name(item.entity) ?? 'this')) + '?'"
+          }
+         },
+         "child": {
+          "type": "row",
+          "gap": 6,
+          "align": "center",
+          "justify": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "=len(item.icon ?? '') > 0 ? item.icon : (icon(item.entity) ?? 'mdi:gesture-tap')",
+            "size": 18,
+            "color": "=active(item.entity) ? acc : skin.text"
+           },
+           {
+            "type": "text",
+            "text": "=len(item.label ?? '') > 0 ? item.label : (name(item.entity) ?? '')",
+            "size": "=size.state",
+            "color": "skin.text",
+            "max_lines": 1,
+            "weight": "medium"
+           }
+          ]
+         }
+        },
+        {
+         "type": "box",
+         "position": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+         },
+         "radius": 12,
+         "fill": "skin.box",
+         "align": "center",
+         "visible": "=item.ask != true",
+         "tap": {
+          "action": "perform-action",
+          "perform_action": "=entity(item.entity).domain == 'button' || entity(item.entity).domain == 'input_button' ? entity(item.entity).domain + '.press' : entity(item.entity).domain == 'script' || entity(item.entity).domain == 'scene' ? 'homeassistant.turn_on' : 'homeassistant.toggle'",
+          "target": {
+           "entity_id": "=item.entity"
+          }
+         },
+         "child": {
+          "type": "row",
+          "gap": 6,
+          "align": "center",
+          "justify": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "=len(item.icon ?? '') > 0 ? item.icon : (icon(item.entity) ?? 'mdi:gesture-tap')",
+            "size": 18,
+            "color": "=active(item.entity) ? acc : skin.text"
+           },
+           {
+            "type": "text",
+            "text": "=len(item.label ?? '') > 0 ? item.label : (name(item.entity) ?? '')",
+            "size": "=size.state",
+            "color": "skin.text",
+            "max_lines": 1,
+            "weight": "medium"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "repeat",
+      "direction": "row",
+      "fill": true,
+      "gap": 8,
+      "items": "=slice(user_buttons, 3, 6)",
+      "visible": "=ctl != 'hidden' && len(user_buttons) > 3",
+      "template": {
+       "type": "stack",
+       "flex": 1,
+       "height": 44,
+       "children": [
+        {
+         "type": "box",
+         "position": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+         },
+         "radius": 12,
+         "fill": "skin.box",
+         "align": "center",
+         "visible": "=item.ask == true",
+         "tap": {
+          "action": "perform-action",
+          "perform_action": "=entity(item.entity).domain == 'button' || entity(item.entity).domain == 'input_button' ? entity(item.entity).domain + '.press' : entity(item.entity).domain == 'script' || entity(item.entity).domain == 'scene' ? 'homeassistant.turn_on' : 'homeassistant.toggle'",
+          "target": {
+           "entity_id": "=item.entity"
+          },
+          "confirmation": {
+           "text": "='Run ' + (len(item.label ?? '') > 0 ? item.label : (name(item.entity) ?? 'this')) + '?'"
+          }
+         },
+         "child": {
+          "type": "row",
+          "gap": 6,
+          "align": "center",
+          "justify": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "=len(item.icon ?? '') > 0 ? item.icon : (icon(item.entity) ?? 'mdi:gesture-tap')",
+            "size": 18,
+            "color": "=active(item.entity) ? acc : skin.text"
+           },
+           {
+            "type": "text",
+            "text": "=len(item.label ?? '') > 0 ? item.label : (name(item.entity) ?? '')",
+            "size": "=size.state",
+            "color": "skin.text",
+            "max_lines": 1,
+            "weight": "medium"
+           }
+          ]
+         }
+        },
+        {
+         "type": "box",
+         "position": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+         },
+         "radius": 12,
+         "fill": "skin.box",
+         "align": "center",
+         "visible": "=item.ask != true",
+         "tap": {
+          "action": "perform-action",
+          "perform_action": "=entity(item.entity).domain == 'button' || entity(item.entity).domain == 'input_button' ? entity(item.entity).domain + '.press' : entity(item.entity).domain == 'script' || entity(item.entity).domain == 'scene' ? 'homeassistant.turn_on' : 'homeassistant.toggle'",
+          "target": {
+           "entity_id": "=item.entity"
+          }
+         },
+         "child": {
+          "type": "row",
+          "gap": 6,
+          "align": "center",
+          "justify": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "=len(item.icon ?? '') > 0 ? item.icon : (icon(item.entity) ?? 'mdi:gesture-tap')",
+            "size": 18,
+            "color": "=active(item.entity) ? acc : skin.text"
+           },
+           {
+            "type": "text",
+            "text": "=len(item.label ?? '') > 0 ? item.label : (name(item.entity) ?? '')",
+            "size": "=size.state",
+            "color": "skin.text",
+            "max_lines": 1,
+            "weight": "medium"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "repeat",
+      "direction": "row",
+      "fill": true,
+      "gap": 8,
+      "items": "=slice(user_buttons, 6, 9)",
+      "visible": "=ctl != 'hidden' && len(user_buttons) > 6",
+      "template": {
+       "type": "stack",
+       "flex": 1,
+       "height": 44,
+       "children": [
+        {
+         "type": "box",
+         "position": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+         },
+         "radius": 12,
+         "fill": "skin.box",
+         "align": "center",
+         "visible": "=item.ask == true",
+         "tap": {
+          "action": "perform-action",
+          "perform_action": "=entity(item.entity).domain == 'button' || entity(item.entity).domain == 'input_button' ? entity(item.entity).domain + '.press' : entity(item.entity).domain == 'script' || entity(item.entity).domain == 'scene' ? 'homeassistant.turn_on' : 'homeassistant.toggle'",
+          "target": {
+           "entity_id": "=item.entity"
+          },
+          "confirmation": {
+           "text": "='Run ' + (len(item.label ?? '') > 0 ? item.label : (name(item.entity) ?? 'this')) + '?'"
+          }
+         },
+         "child": {
+          "type": "row",
+          "gap": 6,
+          "align": "center",
+          "justify": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "=len(item.icon ?? '') > 0 ? item.icon : (icon(item.entity) ?? 'mdi:gesture-tap')",
+            "size": 18,
+            "color": "=active(item.entity) ? acc : skin.text"
+           },
+           {
+            "type": "text",
+            "text": "=len(item.label ?? '') > 0 ? item.label : (name(item.entity) ?? '')",
+            "size": "=size.state",
+            "color": "skin.text",
+            "max_lines": 1,
+            "weight": "medium"
+           }
+          ]
+         }
+        },
+        {
+         "type": "box",
+         "position": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+         },
+         "radius": 12,
+         "fill": "skin.box",
+         "align": "center",
+         "visible": "=item.ask != true",
+         "tap": {
+          "action": "perform-action",
+          "perform_action": "=entity(item.entity).domain == 'button' || entity(item.entity).domain == 'input_button' ? entity(item.entity).domain + '.press' : entity(item.entity).domain == 'script' || entity(item.entity).domain == 'scene' ? 'homeassistant.turn_on' : 'homeassistant.toggle'",
+          "target": {
+           "entity_id": "=item.entity"
+          }
+         },
+         "child": {
+          "type": "row",
+          "gap": 6,
+          "align": "center",
+          "justify": "center",
+          "children": [
+           {
+            "type": "icon",
+            "icon": "=len(item.icon ?? '') > 0 ? item.icon : (icon(item.entity) ?? 'mdi:gesture-tap')",
+            "size": 18,
+            "color": "=active(item.entity) ? acc : skin.text"
+           },
+           {
+            "type": "text",
+            "text": "=len(item.label ?? '') > 0 ? item.label : (name(item.entity) ?? '')",
+            "size": "=size.state",
+            "color": "skin.text",
+            "max_lines": 1,
+            "weight": "medium"
+           }
+          ]
+         }
+        }
+       ]
+      }
+     },
+     {
+      "type": "row",
+      "gap": 8,
+      "visible": "=can_pause || can_resume || can_stop",
+      "children": [
+       {
+        "type": "box",
+        "flex": 1,
+        "height": 44,
+        "radius": 12,
+        "fill": "skin.box",
+        "align": "center",
+        "visible": "=can_pause && (ctl == 'all')",
+        "tap": {
+         "action": "perform-action",
+         "perform_action": "=entity(e_pause).domain == 'button' || entity(e_pause).domain == 'input_button' ? entity(e_pause).domain + '.press' : entity(e_pause).domain == 'script' || entity(e_pause).domain == 'scene' ? 'homeassistant.turn_on' : 'homeassistant.turn_on'",
+         "target": {
+          "entity_id": "=e_pause"
+         },
+         "confirmation": {
+          "text": "Pause the print?"
+         }
+        },
+        "child": {
+         "type": "row",
+         "gap": 6,
+         "align": "center",
+         "justify": "center",
+         "children": [
+          {
+           "type": "icon",
+           "icon": "mdi:pause",
+           "size": 20,
+           "color": "skin.text"
+          },
+          {
+           "type": "text",
+           "text": "Pause",
+           "size": "=size.state",
+           "color": "skin.text",
+           "max_lines": 1,
+           "weight": "medium"
+          }
+         ]
+        }
+       },
+       {
+        "type": "box",
+        "flex": 1,
+        "height": 44,
+        "radius": 12,
+        "fill": "skin.box",
+        "align": "center",
+        "visible": "=can_pause && !(ctl == 'all')",
+        "tap": {
+         "action": "perform-action",
+         "perform_action": "=entity(e_pause).domain == 'button' || entity(e_pause).domain == 'input_button' ? entity(e_pause).domain + '.press' : entity(e_pause).domain == 'script' || entity(e_pause).domain == 'scene' ? 'homeassistant.turn_on' : 'homeassistant.turn_on'",
+         "target": {
+          "entity_id": "=e_pause"
+         }
+        },
+        "child": {
+         "type": "row",
+         "gap": 6,
+         "align": "center",
+         "justify": "center",
+         "children": [
+          {
+           "type": "icon",
+           "icon": "mdi:pause",
+           "size": 20,
+           "color": "skin.text"
+          },
+          {
+           "type": "text",
+           "text": "Pause",
+           "size": "=size.state",
+           "color": "skin.text",
+           "max_lines": 1,
+           "weight": "medium"
+          }
+         ]
+        }
+       },
+       {
+        "type": "box",
+        "flex": 1,
+        "height": 44,
+        "radius": 12,
+        "fill": "skin.box",
+        "align": "center",
+        "visible": "=can_resume && (ctl == 'all')",
+        "tap": {
+         "action": "perform-action",
+         "perform_action": "=entity(e_resume).domain == 'button' || entity(e_resume).domain == 'input_button' ? entity(e_resume).domain + '.press' : entity(e_resume).domain == 'script' || entity(e_resume).domain == 'scene' ? 'homeassistant.turn_on' : 'homeassistant.turn_on'",
+         "target": {
+          "entity_id": "=e_resume"
+         },
+         "confirmation": {
+          "text": "Resume the print?"
+         }
+        },
+        "child": {
+         "type": "row",
+         "gap": 6,
+         "align": "center",
+         "justify": "center",
+         "children": [
+          {
+           "type": "icon",
+           "icon": "mdi:play",
+           "size": 20,
+           "color": "=acc"
+          },
+          {
+           "type": "text",
+           "text": "Resume",
+           "size": "=size.state",
+           "color": "=acc",
+           "max_lines": 1,
+           "weight": "medium"
+          }
+         ]
+        }
+       },
+       {
+        "type": "box",
+        "flex": 1,
+        "height": 44,
+        "radius": 12,
+        "fill": "skin.box",
+        "align": "center",
+        "visible": "=can_resume && !(ctl == 'all')",
+        "tap": {
+         "action": "perform-action",
+         "perform_action": "=entity(e_resume).domain == 'button' || entity(e_resume).domain == 'input_button' ? entity(e_resume).domain + '.press' : entity(e_resume).domain == 'script' || entity(e_resume).domain == 'scene' ? 'homeassistant.turn_on' : 'homeassistant.turn_on'",
+         "target": {
+          "entity_id": "=e_resume"
+         }
+        },
+        "child": {
+         "type": "row",
+         "gap": 6,
+         "align": "center",
+         "justify": "center",
+         "children": [
+          {
+           "type": "icon",
+           "icon": "mdi:play",
+           "size": 20,
+           "color": "=acc"
+          },
+          {
+           "type": "text",
+           "text": "Resume",
+           "size": "=size.state",
+           "color": "=acc",
+           "max_lines": 1,
+           "weight": "medium"
+          }
+         ]
+        }
+       },
+       {
+        "type": "box",
+        "flex": 1,
+        "height": 44,
+        "radius": 12,
+        "fill": "skin.box",
+        "align": "center",
+        "visible": "=can_stop && (ctl == 'stop' || ctl == 'all')",
+        "tap": {
+         "action": "perform-action",
+         "perform_action": "=entity(e_stop).domain == 'button' || entity(e_stop).domain == 'input_button' ? entity(e_stop).domain + '.press' : entity(e_stop).domain == 'script' || entity(e_stop).domain == 'scene' ? 'homeassistant.turn_on' : 'homeassistant.turn_on'",
+         "target": {
+          "entity_id": "=e_stop"
+         },
+         "confirmation": {
+          "text": "Stop the print? This cannot be undone."
+         }
+        },
+        "child": {
+         "type": "row",
+         "gap": 6,
+         "align": "center",
+         "justify": "center",
+         "children": [
+          {
+           "type": "icon",
+           "icon": "mdi:stop",
+           "size": 20,
+           "color": "=color('red')"
+          },
+          {
+           "type": "text",
+           "text": "Stop",
+           "size": "=size.state",
+           "color": "=color('red')",
+           "max_lines": 1,
+           "weight": "medium"
+          }
+         ]
+        }
+       },
+       {
+        "type": "box",
+        "flex": 1,
+        "height": 44,
+        "radius": 12,
+        "fill": "skin.box",
+        "align": "center",
+        "visible": "=can_stop && !(ctl == 'stop' || ctl == 'all')",
+        "tap": {
+         "action": "perform-action",
+         "perform_action": "=entity(e_stop).domain == 'button' || entity(e_stop).domain == 'input_button' ? entity(e_stop).domain + '.press' : entity(e_stop).domain == 'script' || entity(e_stop).domain == 'scene' ? 'homeassistant.turn_on' : 'homeassistant.turn_on'",
+         "target": {
+          "entity_id": "=e_stop"
+         }
+        },
+        "child": {
+         "type": "row",
+         "gap": 6,
+         "align": "center",
+         "justify": "center",
+         "children": [
+          {
+           "type": "icon",
+           "icon": "mdi:stop",
+           "size": 20,
+           "color": "=color('red')"
+          },
+          {
+           "type": "text",
+           "text": "Stop",
+           "size": "=size.state",
+           "color": "=color('red')",
+           "max_lines": 1,
+           "weight": "medium"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

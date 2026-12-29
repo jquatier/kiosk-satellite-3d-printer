@@ -1,0 +1,1218 @@
+{
+ "schemaVersion": 1,
+ "apiVersion": 1,
+ "id": "printer-3d",
+ "name": "3D Printer",
+ "version": "0.1.0",
+ "minAndroidSdk": 24,
+ "minAppVersion": "2026.12.22",
+ "entryClass": "io.github.jquatier.printer3d.PrinterPlugin",
+ "description": "A card for a 3D printer of any make on native dashboards, from the entities its Home Assistant integration brings: Bambu Lab, OctoPrint, Moonraker, PrusaLink and others. Pick one entity of the printer and the card finds the rest, or pick each yourself. Three layouts: a tile with a progress ring, a compact row and a full card with the camera, progress, time left, layers, temperatures, your own readings and buttons, and pause, resume and stop.",
+ "author": "jquatier",
+ "license": "Apache-2.0",
+ "icon": "icon.png",
+ "capabilities": [
+  "dashboard.card",
+  "ha",
+  "host.read"
+ ],
+ "settings": [
+  {
+   "key": "wordsPrinting",
+   "type": "string",
+   "title": "Printing",
+   "default": "printing, running, prepare, preparing, slicing, init, busy, heating, resuming, pausing, cancelling, on",
+   "group": "Status words",
+   "description": "The states of a status entity that count as printing, separated by commas. Add the words your printer uses when a card shows the wrong status."
+  },
+  {
+   "key": "wordsPaused",
+   "type": "string",
+   "title": "Paused",
+   "default": "pause, paused",
+   "group": "Status words",
+   "description": "The states of a status entity that count as paused, separated by commas. Add the words your printer uses when a card shows the wrong status."
+  },
+  {
+   "key": "wordsFinished",
+   "type": "string",
+   "title": "Finished",
+   "default": "finish, finished, complete, completed, done",
+   "group": "Status words",
+   "description": "The states of a status entity that count as finished, separated by commas. Add the words your printer uses when a card shows the wrong status."
+  },
+  {
+   "key": "wordsFailed",
+   "type": "string",
+   "title": "Failed",
+   "default": "failed, error, cancelled, canceled, stopped",
+   "group": "Status words",
+   "description": "The states of a status entity that count as failed, separated by commas. Add the words your printer uses when a card shows the wrong status."
+  }
+ ],
+ "buttons": [
+  {
+   "id": "findPrinters",
+   "title": "Find printers",
+   "label": "Find",
+   "group": "Printers",
+   "description": "Looks up every printer the cards name again and lists what was found for each. Run it after a printer's integration adds or renames entities."
+  }
+ ],
+ "dashboard": {
+  "cards": [
+   {
+    "key": "printer",
+    "name": "3D Printer",
+    "icon": "mdi:printer-3d",
+    "group": "information",
+    "description": "A 3D printer with its camera, progress, temperatures and controls.",
+    "template": "cards/printer.json",
+    "size": {
+     "columns": 6,
+     "rows": "auto"
+    },
+    "popup": {
+     "template": "cards/printer-popup.json",
+     "name": "3D Printer",
+     "icon": "mdi:printer-3d"
+    },
+    "settings": [
+     {
+      "key": "printer",
+      "type": "entity",
+      "name": "Printer (any of its entities)",
+      "domains": [
+       "sensor",
+       "binary_sensor",
+       "camera",
+       "button",
+       "light",
+       "switch",
+       "image",
+       "number"
+      ]
+     },
+     {
+      "key": "layout",
+      "type": "select",
+      "name": "Layout",
+      "default": "full",
+      "options": [
+       {
+        "value": "full",
+        "label": "Full"
+       },
+       {
+        "value": "compact",
+        "label": "Compact (one row)"
+       },
+       {
+        "value": "tile",
+        "label": "Tile (ring)"
+       }
+      ]
+     },
+     {
+      "key": "name",
+      "type": "text",
+      "name": "Name",
+      "placeholder": "The printer's own"
+     },
+     {
+      "key": "progress",
+      "type": "entity",
+      "name": "Progress",
+      "domains": [
+       "sensor",
+       "number",
+       "input_number"
+      ]
+     },
+     {
+      "key": "status",
+      "type": "entity",
+      "name": "Status",
+      "domains": [
+       "sensor",
+       "binary_sensor",
+       "input_select",
+       "input_text"
+      ]
+     },
+     {
+      "key": "job",
+      "type": "entity",
+      "name": "Job name",
+      "domains": [
+       "sensor",
+       "input_text"
+      ]
+     },
+     {
+      "key": "time",
+      "type": "entity",
+      "name": "Time left or finish time",
+      "domains": [
+       "sensor",
+       "input_datetime"
+      ]
+     },
+     {
+      "key": "time_display",
+      "type": "select",
+      "name": "Show the time as",
+      "default": "left",
+      "options": [
+       {
+        "value": "left",
+        "label": "Time left"
+       },
+       {
+        "value": "finish",
+        "label": "Finish time"
+       },
+       {
+        "value": "both",
+        "label": "Both"
+       }
+      ]
+     },
+     {
+      "key": "layer",
+      "type": "entity",
+      "name": "Current layer",
+      "domains": [
+       "sensor"
+      ]
+     },
+     {
+      "key": "layers",
+      "type": "entity",
+      "name": "Total layers",
+      "domains": [
+       "sensor"
+      ]
+     },
+     {
+      "key": "picture",
+      "type": "select",
+      "name": "Picture",
+      "default": "auto",
+      "options": [
+       {
+        "value": "auto",
+        "label": "Camera, else the model"
+       },
+       {
+        "value": "camera",
+        "label": "Camera"
+       },
+       {
+        "value": "cover",
+        "label": "Model"
+       },
+       {
+        "value": "none",
+        "label": "None"
+       }
+      ]
+     },
+     {
+      "key": "camera",
+      "type": "entity",
+      "name": "Camera",
+      "domains": [
+       "camera",
+       "image"
+      ]
+     },
+     {
+      "key": "cover",
+      "type": "entity",
+      "name": "Model picture",
+      "domains": [
+       "image",
+       "camera"
+      ]
+     },
+     {
+      "key": "picture_height",
+      "type": "number",
+      "name": "Picture height",
+      "min": 80,
+      "max": 480,
+      "step": 20,
+      "default": 180
+     },
+     {
+      "key": "camera_refresh",
+      "type": "number",
+      "name": "Camera refresh, seconds (0 is off)",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 5
+     },
+     {
+      "key": "controls",
+      "type": "select",
+      "name": "Controls",
+      "default": "stop",
+      "options": [
+       {
+        "value": "stop",
+        "label": "Shown, ask before stopping"
+       },
+       {
+        "value": "all",
+        "label": "Shown, ask before every action"
+       },
+       {
+        "value": "free",
+        "label": "Shown, never ask"
+       },
+       {
+        "value": "hidden",
+        "label": "Hidden"
+       }
+      ]
+     },
+     {
+      "key": "pause",
+      "type": "entity",
+      "name": "Pause",
+      "domains": [
+       "button",
+       "input_button",
+       "script",
+       "switch",
+       "input_boolean",
+       "scene"
+      ]
+     },
+     {
+      "key": "resume",
+      "type": "entity",
+      "name": "Resume",
+      "domains": [
+       "button",
+       "input_button",
+       "script",
+       "switch",
+       "input_boolean",
+       "scene"
+      ]
+     },
+     {
+      "key": "stop",
+      "type": "entity",
+      "name": "Stop",
+      "domains": [
+       "button",
+       "input_button",
+       "script",
+       "switch",
+       "input_boolean",
+       "scene"
+      ]
+     },
+     {
+      "key": "light",
+      "type": "entity",
+      "name": "Light",
+      "domains": [
+       "light",
+       "switch",
+       "input_boolean"
+      ]
+     },
+     {
+      "key": "power",
+      "type": "entity",
+      "name": "Power",
+      "domains": [
+       "switch",
+       "input_boolean",
+       "light"
+      ]
+     },
+     {
+      "key": "readings",
+      "type": "list",
+      "name": "Readings",
+      "addTitle": "Add reading",
+      "maxItems": 9,
+      "row": {
+       "title": "label",
+       "subtitle": [
+        "entity",
+        "target"
+       ],
+       "icon": "icon"
+      },
+      "fields": [
+       {
+        "key": "entity",
+        "type": "entity",
+        "title": "Entity",
+        "required": true,
+        "domains": [
+         "sensor",
+         "binary_sensor",
+         "number",
+         "input_number",
+         "fan",
+         "select",
+         "climate",
+         "switch"
+        ]
+       },
+       {
+        "key": "label",
+        "type": "string",
+        "title": "Label"
+       },
+       {
+        "key": "icon",
+        "type": "icon",
+        "title": "Icon"
+       },
+       {
+        "key": "target",
+        "type": "entity",
+        "title": "Target (for a temperature)",
+        "domains": [
+         "sensor",
+         "number",
+         "input_number",
+         "climate"
+        ]
+       }
+      ]
+     },
+     {
+      "key": "buttons",
+      "type": "list",
+      "name": "Buttons",
+      "addTitle": "Add button",
+      "maxItems": 9,
+      "row": {
+       "title": "label",
+       "subtitle": [
+        "entity"
+       ],
+       "icon": "icon"
+      },
+      "fields": [
+       {
+        "key": "entity",
+        "type": "entity",
+        "title": "Runs or toggles",
+        "required": true,
+        "domains": [
+         "button",
+         "input_button",
+         "script",
+         "switch",
+         "input_boolean",
+         "scene",
+         "automation",
+         "light"
+        ]
+       },
+       {
+        "key": "label",
+        "type": "string",
+        "title": "Label"
+       },
+       {
+        "key": "icon",
+        "type": "icon",
+        "title": "Icon"
+       },
+       {
+        "key": "ask",
+        "type": "boolean",
+        "title": "Ask first"
+       }
+      ]
+     },
+     {
+      "key": "accent",
+      "type": "color",
+      "name": "Accent"
+     }
+    ]
+   },
+   {
+    "key": "printer-compact",
+    "name": "3D Printer Compact",
+    "icon": "mdi:printer-3d",
+    "group": "information",
+    "description": "A 3D printer in one row: the model, progress and a pause button.",
+    "template": "cards/printer.json",
+    "size": {
+     "columns": 6,
+     "rows": "auto"
+    },
+    "popup": {
+     "template": "cards/printer-popup.json",
+     "name": "3D Printer",
+     "icon": "mdi:printer-3d"
+    },
+    "settings": [
+     {
+      "key": "printer",
+      "type": "entity",
+      "name": "Printer (any of its entities)",
+      "domains": [
+       "sensor",
+       "binary_sensor",
+       "camera",
+       "button",
+       "light",
+       "switch",
+       "image",
+       "number"
+      ]
+     },
+     {
+      "key": "layout",
+      "type": "select",
+      "name": "Layout",
+      "default": "compact",
+      "options": [
+       {
+        "value": "full",
+        "label": "Full"
+       },
+       {
+        "value": "compact",
+        "label": "Compact (one row)"
+       },
+       {
+        "value": "tile",
+        "label": "Tile (ring)"
+       }
+      ]
+     },
+     {
+      "key": "name",
+      "type": "text",
+      "name": "Name",
+      "placeholder": "The printer's own"
+     },
+     {
+      "key": "progress",
+      "type": "entity",
+      "name": "Progress",
+      "domains": [
+       "sensor",
+       "number",
+       "input_number"
+      ]
+     },
+     {
+      "key": "status",
+      "type": "entity",
+      "name": "Status",
+      "domains": [
+       "sensor",
+       "binary_sensor",
+       "input_select",
+       "input_text"
+      ]
+     },
+     {
+      "key": "job",
+      "type": "entity",
+      "name": "Job name",
+      "domains": [
+       "sensor",
+       "input_text"
+      ]
+     },
+     {
+      "key": "time",
+      "type": "entity",
+      "name": "Time left or finish time",
+      "domains": [
+       "sensor",
+       "input_datetime"
+      ]
+     },
+     {
+      "key": "time_display",
+      "type": "select",
+      "name": "Show the time as",
+      "default": "left",
+      "options": [
+       {
+        "value": "left",
+        "label": "Time left"
+       },
+       {
+        "value": "finish",
+        "label": "Finish time"
+       },
+       {
+        "value": "both",
+        "label": "Both"
+       }
+      ]
+     },
+     {
+      "key": "layer",
+      "type": "entity",
+      "name": "Current layer",
+      "domains": [
+       "sensor"
+      ]
+     },
+     {
+      "key": "layers",
+      "type": "entity",
+      "name": "Total layers",
+      "domains": [
+       "sensor"
+      ]
+     },
+     {
+      "key": "picture",
+      "type": "select",
+      "name": "Picture",
+      "default": "auto",
+      "options": [
+       {
+        "value": "auto",
+        "label": "Camera, else the model"
+       },
+       {
+        "value": "camera",
+        "label": "Camera"
+       },
+       {
+        "value": "cover",
+        "label": "Model"
+       },
+       {
+        "value": "none",
+        "label": "None"
+       }
+      ]
+     },
+     {
+      "key": "camera",
+      "type": "entity",
+      "name": "Camera",
+      "domains": [
+       "camera",
+       "image"
+      ]
+     },
+     {
+      "key": "cover",
+      "type": "entity",
+      "name": "Model picture",
+      "domains": [
+       "image",
+       "camera"
+      ]
+     },
+     {
+      "key": "picture_height",
+      "type": "number",
+      "name": "Picture height",
+      "min": 80,
+      "max": 480,
+      "step": 20,
+      "default": 180
+     },
+     {
+      "key": "camera_refresh",
+      "type": "number",
+      "name": "Camera refresh, seconds (0 is off)",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 5
+     },
+     {
+      "key": "controls",
+      "type": "select",
+      "name": "Controls",
+      "default": "stop",
+      "options": [
+       {
+        "value": "stop",
+        "label": "Shown, ask before stopping"
+       },
+       {
+        "value": "all",
+        "label": "Shown, ask before every action"
+       },
+       {
+        "value": "free",
+        "label": "Shown, never ask"
+       },
+       {
+        "value": "hidden",
+        "label": "Hidden"
+       }
+      ]
+     },
+     {
+      "key": "pause",
+      "type": "entity",
+      "name": "Pause",
+      "domains": [
+       "button",
+       "input_button",
+       "script",
+       "switch",
+       "input_boolean",
+       "scene"
+      ]
+     },
+     {
+      "key": "resume",
+      "type": "entity",
+      "name": "Resume",
+      "domains": [
+       "button",
+       "input_button",
+       "script",
+       "switch",
+       "input_boolean",
+       "scene"
+      ]
+     },
+     {
+      "key": "stop",
+      "type": "entity",
+      "name": "Stop",
+      "domains": [
+       "button",
+       "input_button",
+       "script",
+       "switch",
+       "input_boolean",
+       "scene"
+      ]
+     },
+     {
+      "key": "light",
+      "type": "entity",
+      "name": "Light",
+      "domains": [
+       "light",
+       "switch",
+       "input_boolean"
+      ]
+     },
+     {
+      "key": "power",
+      "type": "entity",
+      "name": "Power",
+      "domains": [
+       "switch",
+       "input_boolean",
+       "light"
+      ]
+     },
+     {
+      "key": "readings",
+      "type": "list",
+      "name": "Readings",
+      "addTitle": "Add reading",
+      "maxItems": 9,
+      "row": {
+       "title": "label",
+       "subtitle": [
+        "entity",
+        "target"
+       ],
+       "icon": "icon"
+      },
+      "fields": [
+       {
+        "key": "entity",
+        "type": "entity",
+        "title": "Entity",
+        "required": true,
+        "domains": [
+         "sensor",
+         "binary_sensor",
+         "number",
+         "input_number",
+         "fan",
+         "select",
+         "climate",
+         "switch"
+        ]
+       },
+       {
+        "key": "label",
+        "type": "string",
+        "title": "Label"
+       },
+       {
+        "key": "icon",
+        "type": "icon",
+        "title": "Icon"
+       },
+       {
+        "key": "target",
+        "type": "entity",
+        "title": "Target (for a temperature)",
+        "domains": [
+         "sensor",
+         "number",
+         "input_number",
+         "climate"
+        ]
+       }
+      ]
+     },
+     {
+      "key": "buttons",
+      "type": "list",
+      "name": "Buttons",
+      "addTitle": "Add button",
+      "maxItems": 9,
+      "row": {
+       "title": "label",
+       "subtitle": [
+        "entity"
+       ],
+       "icon": "icon"
+      },
+      "fields": [
+       {
+        "key": "entity",
+        "type": "entity",
+        "title": "Runs or toggles",
+        "required": true,
+        "domains": [
+         "button",
+         "input_button",
+         "script",
+         "switch",
+         "input_boolean",
+         "scene",
+         "automation",
+         "light"
+        ]
+       },
+       {
+        "key": "label",
+        "type": "string",
+        "title": "Label"
+       },
+       {
+        "key": "icon",
+        "type": "icon",
+        "title": "Icon"
+       },
+       {
+        "key": "ask",
+        "type": "boolean",
+        "title": "Ask first"
+       }
+      ]
+     },
+     {
+      "key": "accent",
+      "type": "color",
+      "name": "Accent"
+     }
+    ]
+   },
+   {
+    "key": "printer-tile",
+    "name": "3D Printer Tile",
+    "icon": "mdi:printer-3d",
+    "group": "information",
+    "description": "A 3D printer at a glance: a progress ring, the status and the time left.",
+    "template": "cards/printer.json",
+    "size": {
+     "columns": 3,
+     "rows": "auto"
+    },
+    "popup": {
+     "template": "cards/printer-popup.json",
+     "name": "3D Printer",
+     "icon": "mdi:printer-3d"
+    },
+    "settings": [
+     {
+      "key": "printer",
+      "type": "entity",
+      "name": "Printer (any of its entities)",
+      "domains": [
+       "sensor",
+       "binary_sensor",
+       "camera",
+       "button",
+       "light",
+       "switch",
+       "image",
+       "number"
+      ]
+     },
+     {
+      "key": "layout",
+      "type": "select",
+      "name": "Layout",
+      "default": "tile",
+      "options": [
+       {
+        "value": "full",
+        "label": "Full"
+       },
+       {
+        "value": "compact",
+        "label": "Compact (one row)"
+       },
+       {
+        "value": "tile",
+        "label": "Tile (ring)"
+       }
+      ]
+     },
+     {
+      "key": "name",
+      "type": "text",
+      "name": "Name",
+      "placeholder": "The printer's own"
+     },
+     {
+      "key": "progress",
+      "type": "entity",
+      "name": "Progress",
+      "domains": [
+       "sensor",
+       "number",
+       "input_number"
+      ]
+     },
+     {
+      "key": "status",
+      "type": "entity",
+      "name": "Status",
+      "domains": [
+       "sensor",
+       "binary_sensor",
+       "input_select",
+       "input_text"
+      ]
+     },
+     {
+      "key": "job",
+      "type": "entity",
+      "name": "Job name",
+      "domains": [
+       "sensor",
+       "input_text"
+      ]
+     },
+     {
+      "key": "time",
+      "type": "entity",
+      "name": "Time left or finish time",
+      "domains": [
+       "sensor",
+       "input_datetime"
+      ]
+     },
+     {
+      "key": "time_display",
+      "type": "select",
+      "name": "Show the time as",
+      "default": "left",
+      "options": [
+       {
+        "value": "left",
+        "label": "Time left"
+       },
+       {
+        "value": "finish",
+        "label": "Finish time"
+       },
+       {
+        "value": "both",
+        "label": "Both"
+       }
+      ]
+     },
+     {
+      "key": "layer",
+      "type": "entity",
+      "name": "Current layer",
+      "domains": [
+       "sensor"
+      ]
+     },
+     {
+      "key": "layers",
+      "type": "entity",
+      "name": "Total layers",
+      "domains": [
+       "sensor"
+      ]
+     },
+     {
+      "key": "picture",
+      "type": "select",
+      "name": "Picture",
+      "default": "auto",
+      "options": [
+       {
+        "value": "auto",
+        "label": "Camera, else the model"
+       },
+       {
+        "value": "camera",
+        "label": "Camera"
+       },
+       {
+        "value": "cover",
+        "label": "Model"
+       },
+       {
+        "value": "none",
+        "label": "None"
+       }
+      ]
+     },
+     {
+      "key": "camera",
+      "type": "entity",
+      "name": "Camera",
+      "domains": [
+       "camera",
+       "image"
+      ]
+     },
+     {
+      "key": "cover",
+      "type": "entity",
+      "name": "Model picture",
+      "domains": [
+       "image",
+       "camera"
+      ]
+     },
+     {
+      "key": "picture_height",
+      "type": "number",
+      "name": "Picture height",
+      "min": 80,
+      "max": 480,
+      "step": 20,
+      "default": 180
+     },
+     {
+      "key": "camera_refresh",
+      "type": "number",
+      "name": "Camera refresh, seconds (0 is off)",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 5
+     },
+     {
+      "key": "controls",
+      "type": "select",
+      "name": "Controls",
+      "default": "stop",
+      "options": [
+       {
+        "value": "stop",
+        "label": "Shown, ask before stopping"
+       },
+       {
+        "value": "all",
+        "label": "Shown, ask before every action"
+       },
+       {
+        "value": "free",
+        "label": "Shown, never ask"
+       },
+       {
+        "value": "hidden",
+        "label": "Hidden"
+       }
+      ]
+     },
+     {
+      "key": "pause",
+      "type": "entity",
+      "name": "Pause",
+      "domains": [
+       "button",
+       "input_button",
+       "script",
+       "switch",
+       "input_boolean",
+       "scene"
+      ]
+     },
+     {
+      "key": "resume",
+      "type": "entity",
+      "name": "Resume",
+      "domains": [
+       "button",
+       "input_button",
+       "script",
+       "switch",
+       "input_boolean",
+       "scene"
+      ]
+     },
+     {
+      "key": "stop",
+      "type": "entity",
+      "name": "Stop",
+      "domains": [
+       "button",
+       "input_button",
+       "script",
+       "switch",
+       "input_boolean",
+       "scene"
+      ]
+     },
+     {
+      "key": "light",
+      "type": "entity",
+      "name": "Light",
+      "domains": [
+       "light",
+       "switch",
+       "input_boolean"
+      ]
+     },
+     {
+      "key": "power",
+      "type": "entity",
+      "name": "Power",
+      "domains": [
+       "switch",
+       "input_boolean",
+       "light"
+      ]
+     },
+     {
+      "key": "readings",
+      "type": "list",
+      "name": "Readings",
+      "addTitle": "Add reading",
+      "maxItems": 9,
+      "row": {
+       "title": "label",
+       "subtitle": [
+        "entity",
+        "target"
+       ],
+       "icon": "icon"
+      },
+      "fields": [
+       {
+        "key": "entity",
+        "type": "entity",
+        "title": "Entity",
+        "required": true,
+        "domains": [
+         "sensor",
+         "binary_sensor",
+         "number",
+         "input_number",
+         "fan",
+         "select",
+         "climate",
+         "switch"
+        ]
+       },
+       {
+        "key": "label",
+        "type": "string",
+        "title": "Label"
+       },
+       {
+        "key": "icon",
+        "type": "icon",
+        "title": "Icon"
+       },
+       {
+        "key": "target",
+        "type": "entity",
+        "title": "Target (for a temperature)",
+        "domains": [
+         "sensor",
+         "number",
+         "input_number",
+         "climate"
+        ]
+       }
+      ]
+     },
+     {
+      "key": "buttons",
+      "type": "list",
+      "name": "Buttons",
+      "addTitle": "Add button",
+      "maxItems": 9,
+      "row": {
+       "title": "label",
+       "subtitle": [
+        "entity"
+       ],
+       "icon": "icon"
+      },
+      "fields": [
+       {
+        "key": "entity",
+        "type": "entity",
+        "title": "Runs or toggles",
+        "required": true,
+        "domains": [
+         "button",
+         "input_button",
+         "script",
+         "switch",
+         "input_boolean",
+         "scene",
+         "automation",
+         "light"
+        ]
+       },
+       {
+        "key": "label",
+        "type": "string",
+        "title": "Label"
+       },
+       {
+        "key": "icon",
+        "type": "icon",
+        "title": "Icon"
+       },
+       {
+        "key": "ask",
+        "type": "boolean",
+        "title": "Ask first"
+       }
+      ]
+     },
+     {
+      "key": "accent",
+      "type": "color",
+      "name": "Accent"
+     }
+    ]
+   }
+  ]
+ }
+}
