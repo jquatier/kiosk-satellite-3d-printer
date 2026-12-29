@@ -3,7 +3,7 @@
  "apiVersion": 1,
  "id": "printer-3d",
  "name": "3D Printer",
- "version": "0.1.0",
+ "version": "0.1.1",
  "minAndroidSdk": 24,
  "minAppVersion": "2026.12.22",
  "entryClass": "io.github.jquatier.printer3d.PrinterPlugin",
