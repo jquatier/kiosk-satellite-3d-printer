@@ -51,6 +51,14 @@ The card has been tried on a Bambu Lab A1. The other integrations are covered fr
 
 ## Installation
 
+### Community Plugins (Recommended)
+
+3D Printer is listed in [Community Plugins](https://kiosksatellite.com/plugins/). Use the button below to open it in your Kiosk Satellite and install it.
+
+[![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=jquatier/kiosk-satellite-3d-printer)
+
+Or search for `3D Printer` in **Settings > Plugin Manager > Browse plugins** in Kiosk Satellite.
+
 ### Manual
 
 1. Open **Settings > Plugin Manager** in Kiosk Satellite and turn on **Enable Plugins**.
